@@ -1,0 +1,335 @@
+DROP DATABASE QLSV1;
+CREATE DATABASE QLSV1;
+USE QLSV1;
+CREATE TABLE tblGIANGVIEN
+(
+	MaGV nvarchar(10) primary key NOT NULL,
+	TenGV nvarchar(50) NULL,
+	ChucVu nvarchar(20),
+	SDT NVARCHAR(20),
+	MaKhoa nvarchar(10),
+)
+CREATE TABLE tblHOCKY
+(
+	MaHK nvarchar(10) primary key NOT NULL,
+	TenHK nvarchar(50) NULL,
+)
+CREATE TABLE tblDIEM
+(
+	MaSV nvarchar(10),
+	MaMH nvarchar(10),
+	DiemCC int NULL,
+	DiemKT float NULL,
+	DiemGK float NULL,
+	DiemThi float NULL,
+	DiemTB float NULL,
+	MaGV nvarchar(10) NOT NULL,
+	MaHK nvarchar(10) NOT NULL,
+	PRIMARY KEY (MaSV,MaMH),
+	FOREIGN KEY (MaGV) REFERENCES tblGIANGVIEN(MaGV),
+	FOREIGN KEY (MaHK) REFERENCES tblHOCKY(MaHK)
+ )
+CREATE TABLE tblKHOA
+(
+	MaKhoa nvarchar(10) primary key NOT NULL,
+	TenKhoa nvarchar(50) NULL,
+	SĐTKhoa int,
+)
+
+CREATE TABLE tblLOP
+(
+	MaLop nvarchar(10) primary key NOT NULL,
+	TenLop nvarchar(20),
+	MaGV nvarchar(10) NOT NULL,
+	SoLuongSV int,
+	FOREIGN KEY (MaGV) REFERENCES tblGIANGVIEN(MaGV),
+ )
+ DROP TABLE tblLOP
+CREATE TABLE tblMONHOC
+(
+	MaMH nvarchar(10) NOT NULL,
+    TenMH nvarchar(50) NULL,
+    MaKhoa nvarchar(10) NOT NULL,
+    PRIMARY KEY (MaMH),
+    FOREIGN KEY (MaKhoa) REFERENCES tblKHOA(MaKhoa),
+	FOREIGN KEY (MaMH) REFERENCES tblMONHOC(MaMH)
+
+ )
+ drop Table tblMONHOC
+
+CREATE TABLE tblSINHVIEN
+(
+	MaSV nvarchar(10) primary key  NOT NULL,
+	TenSV nvarchar(50) NULL,
+        GioiTinh NVARCHAR(3),
+	NgaySinh date not null,
+	DiaChi nvarchar(50),
+	MaLop nvarchar(10) NOT NULL,
+	MaKhoa nvarchar(10) NOT NULL,
+	FOREIGN KEY (MaLop) REFERENCES tblLOP(MaLop),
+	FOREIGN KEY (MaKhoa) REFERENCES tblKHOA(MaKhoa)
+)
+drop table tblDIEM
+
+CREATE TABLE tblDANGKYHOC
+( 
+    MaSV NVARCHAR(10),
+    NgayHoc NVARCHAR(15),
+    BuoiHoc NVARCHAR(15),
+    TenMH nvarchar(50) NULL,
+    TenGV NVARCHAR(50) 
+    PRIMARY KEY (NgayHoc,BuoiHoc,MaSV),
+    FOREIGN KEY (MaSV) REFERENCES tblSINHVIEN(MaSV)
+)
+DROP TABLE tblDANGKYHOC
+CREATE TABLE tblTTSV
+(
+   MaSV NVARCHAR(10) PRIMARY KEY,
+   TenSV NVARCHAR(50),
+   GioiTinh NVARCHAR(3),
+   QueQuan NVARCHAR(40),
+   NgaySinh DATETIME,
+   CCCD VARCHAR(20),
+   SDT VARCHAR(20),
+   QuocTich NVARCHAR(20),
+   TonGiao NVARCHAR(20),
+   DanToc NVARCHAR(20),
+   HeDaoTao NVARCHAR(20),
+   TenKhoa NVARCHAR(50),
+   ThoiGianHoc NVARCHAR(10),
+   NganhHoc NVARCHAR(30),
+   Lop NVARCHAR(10),
+   FOREIGN KEY (MaSV) REFERENCES tblSINHVIEN (MaSV)
+)
+CREATE TABLE TBLNAPTIEN
+( MaSV NVARCHAR(10) PRIMARY KEY,
+  TenSV NVARCHAR(30),
+  SoDU VARCHAR (20),
+  FOREIGN KEY (MaSV) REFERENCES tblSINHVIEN(MaSV)
+)
+
+
+CREATE TABLE tblKHOANTHU
+(
+  MaSV NVARCHAR(10) ,
+  MaKT NVARCHAR(10),
+  TenKT NVARCHAR(50),
+  SoTien VARCHAR(20),
+  PRIMARY KEY (MaSV,MaKT),
+  FOREIGN KEY (MaSV) REFERENCES TBLNAPTIEN(MaSV)
+)
+CREATE SEQUENCE MySequence
+    START WITH 1
+    INCREMENT BY 1
+    NO CYCLE;
+
+ALTER TABLE tblKHOANTHU
+    ADD CONSTRAINT DF_tblKHOANTHU_MaKT
+    DEFAULT ('KT' + FORMAT(NEXT VALUE FOR MySequence, '00')) FOR MaKT;
+
+XÓA 
+ALTER TABLE tblKHOANTHU DROP CONSTRAINT DF_tblKHOANTHU_MaKT;
+
+
+SELECT * 
+FROM tblKHOANTHU
+
+
+
+INSERT INTO tblHOCKY VALUES
+('HK1',N'Học kỳ 1'),
+('HK2',N'Học kỳ 2'),
+('HK2.1',N'Học kỳ 2')
+
+INSERT INTO tblKHOA VALUES 
+('MK01',N'Viện Kỹ Thuật và Công Nghệ',0637827643),
+('MK02',N'Trường Sư Phạm',0957732329),
+('MK03',N'Trường Xã Hội và Nhân Văn',0976842843),
+('MK04',N'Khoa Luật',0748349240)
+
+INSERT INTO tblGIANGVIEN VALUES
+('GV001',N'Đinh Thế Huy','ThS','0569706755','MK01'),
+('GV002',N'Nguyễn Hoàng Hải','TS','0659755342','MK02'),
+('GV003',N'Nguyễn Văn Cường','GV','0834723892','MK01'),
+('GV004',N'Vũ Huy Hoàng','GV','0938237433','MK04'),
+('GV005',N'Phan Thị Nhàn','TS','0743672384','MK03'),
+('GV006',N'Nguyễn Như Quỳnh','GS','0956473323','MK01'),
+('GV007',N'Đặng Thế Hoàn','PGS','0837273742','MK02'),
+('GV008',N'Bùi Thùy Linh','GV','0732982134','MK03'),
+('GV009',N'Vi Xuân Quỳnh','ThS','0697068955','MK03'),
+('GV010',N'Bùi Như An','ThS','0589706095','MK01'),
+('GV011',N'Nguyễn Văn Hà','GV','0856970235','MK01'),
+('GV012',N'Lý Thanh Đức','ThS','0957970558','MK04'),
+('GV013',N'Trương Quang Hòa','TS','0904753465','MK01'),
+('GV014',N'Phan Duy Hưng','GV','0987434045','MK02'),
+('GV015',N'Nguyễn Thị Quỳnh Hương','ThS','0984734654','MK02')
+
+INSERT INTO tblLOP VALUES
+('L01',N'63K1','GV001',18),
+('L02',N'63K2','GV003',38),
+('L03',N'63K3','GV012',42),
+('L04',N'63K4','GV008',23),
+('L05',N'63K5','GV005',18),
+('L06',N'63K6','GV013',38)
+
+INSERT INTO tblMONHOC VALUES
+('MH01',N'Xác Suất và Thông Kê','MK02'),
+('MH02',N'Toán Cao Cấp','MK02'),
+('MH03',N'Giải Tích','MK02'),
+('MH04',N'Toán Tuyến Tính','MK02'),
+('MH05',N'Xử Lý Tín Hiệu Số','MK01'),
+('MH06',N'Cấu Trúc Dữ Liệu và Giải Thuật','MK01'),
+('MH07',N'Lập Trình WEB','MK01'),
+('MH08', N'Toán Rời Rạc', 'MK01'),
+('MH09', N'Đại Số Tuyến Tính', 'MK01'),
+('MH10', N'Lập Trình Máy Tính', 'MK01'),
+('MH11', N'Cơ Sở Dữ Liệu', 'MK01'),
+('MH12', N'Kỹ Thuật Lập Trình', 'MK01'),
+('MH13', N'Tính Toán Đa Chiều', 'MK02'),
+('MH14', N'Thống Kê Máy Tính', 'MK02'),
+('MH15', N'Nguyên Lý Công Nghệ Phần Mềm', 'MK01'),
+('MH16', N'An Toàn Thông Tin','MK01'),
+('MH17', N'Hệ Điều Hành', 'MK01'),
+('MH18', N'Triết Học Mác-Lenin','MK03'),
+('MH19', N'Kinh Tế Mác -Lenin', 'MK03'),
+('MH20', N'Tư Tưởng Hồ Chí MInh', 'MK03'),
+('MH21', N'Chủ Nghĩa Xã Hội Khoa Học', 'MK03'),
+('MH22', N'Lịch Sử Đảng Cộng Sản ViệT Nam', 'MK03'),
+('MH23', N'Pháp Luật Đại Cương','MK04')
+
+INSERT INTO tblSINHVIEN VALUES
+('SV001',N'Vi Thị Bích Hạnh',N'Nữ','2004-01-01','L01','MK01'),
+('SV002',N'Phan Đức Hiếu',N'Nam','2004-03-01','L05','MK01'),
+('SV003', N'Trương Quang Hòa',N'Nam', '2004-06-15', 'L03', 'MK01'),
+('SV004', N'Hồ Thị Mai Hoa', N'Nữ', '2004-12-25', 'L04', 'MK01'),
+('SV005', N'Nguyễn Văn Giáp',N'Nam', '2003-04-30', 'L01', 'MK01'),
+('SV006', N'Nguyễn Minh Phương', N'Nam', '2004-09-08', 'L02', 'MK01'),
+('SV007', N'Lê Văn Tuấn', N'Nam', '2004-11-12', 'L06', 'MK01'),
+('SV008', N'Trần Thị Trang',N'Nữ', '2004-02-18', 'L02', 'MK01'),
+('SV009', N'Hoàng Văn Long', N'Nam', '2003-05-22', 'L05', 'MK01'),
+('SV010', N'Phạm Hoàng Minh', N'Nam', '2004-08-04', 'L01', 'MK01'),
+('SV011', N'Lê Văn Đạt', N'Nam', '2004-10-17', 'L06', 'MK01'),
+('SV012', N'Nguyễn Minh Tâm', N'Nam', '2004-07-29', 'L03', 'MK01'),
+('SV013', N'Vũ Văn Đức', N'Nam', '2004-03-09', 'L02', 'MK01'),
+('SV014', N'Trần Hải Tú', N'Nam', '2004-01-20', 'L06', 'MK01'),
+('SV015', N'Nguyễn Văn Thành', N'Nam', '2003-05-14', 'L01', 'MK01')
+
+INSERT INTO tblTTSV VALUES 
+('SV001',N'Vị Thị Bích Hạnh',N'Nữ',N'Nghệ An','07-02-2004','993801923940232','0352218444',N'Việt Nam',N'Không',N'Kinh',N'Đào tạo chính quy',N'Viện Kỹ Thuật',N'3 Năm',N'CNTT','63K6')
+
+INSERT INTO tblDIEM VALUES 
+('SV001', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV001', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV001', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV001', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV001', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV002', 'MH01', 8, 6.7, 6.5, 8.0, 6.5, 'GV006', 'HK1'),
+('SV002', 'MH02', 8, 7.5, 6.5, 9.0, 9.5, 'GV011', 'HK1'),
+('SV002', 'MH03', 7, 8.0, 7.0, 4.5, 7.5, 'GV001', 'HK1'),
+('SV002', 'MH04', 7, 8.7, 9.0, 8.0, 5.8, 'GV008', 'HK1'),
+('SV002', 'MH05', 7, 8.0, 7.0, 8.7, 6.5, 'GV010', 'HK1'),
+('SV003', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV003', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV003', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV003', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV004', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV004', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV004', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV004', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV004', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV005', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV005', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV005', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV005', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV005', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV006', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV006', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV006', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV006', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV006', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV007', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV007', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV007', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV007', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV007', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV008', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV008', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV008', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV008', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV008', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV009', 'MH01', 8, 6.7, 6.5, 8.0, 6.5, 'GV006', 'HK1'),
+('SV009', 'MH02', 8, 7.5, 6.5, 9.0, 9.5, 'GV011', 'HK1'),
+('SV009', 'MH03', 7, 8.0, 7.0, 4.5, 7.5, 'GV001', 'HK1'),
+('SV009', 'MH04', 7, 8.7, 9.0, 8.0, 5.8, 'GV008', 'HK1'),
+('SV009', 'MH05', 7, 8.0, 7.0, 8.7, 6.5, 'GV010', 'HK1'),
+('SV010', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV010', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV010', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV010', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV010', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV011', 'MH01', 8, 6.7, 6.5, 8.0, 6.5, 'GV006', 'HK1'),
+('SV011', 'MH02', 8, 7.5, 6.5, 9.0, 9.5, 'GV011', 'HK1'),
+('SV011', 'MH03', 7, 8.0, 7.0, 4.5, 7.5, 'GV001', 'HK1'),
+('SV011', 'MH04', 7, 8.7, 9.0, 8.0, 5.8, 'GV008', 'HK1'),
+('SV011', 'MH05', 7, 8.0, 7.0, 8.7, 6.5, 'GV010', 'HK1'),
+('SV012', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV012', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV012', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV012', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV012', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV013', 'MH01', 8, 6.7, 6.5, 8.0, 6.5, 'GV006', 'HK1'),
+('SV013', 'MH02', 8, 7.5, 6.5, 9.0, 9.5, 'GV011', 'HK1'),
+('SV013', 'MH03', 7, 8.0, 7.0, 4.5, 7.5, 'GV001', 'HK1'),
+('SV013', 'MH04', 7, 8.7, 9.0, 8.0, 5.8, 'GV008', 'HK1'),
+('SV013', 'MH05', 7, 8.0, 7.0, 8.7, 6.5, 'GV010', 'HK1'),
+('SV014', 'MH01', 8, 5.5, 6.5, 8.0, 7.5, 'GV001', 'HK1'),
+('SV014', 'MH02', 8, 7.0, 5.4, 8.0, 8.0, 'GV003', 'HK1'),
+('SV014', 'MH03', 8, 6.2, 6.5, 8.1, 7.7, 'GV013', 'HK1'),
+('SV014', 'MH04', 8, 7.5, 6.5, 6.0, 7.5, 'GV005', 'HK1'),
+('SV014', 'MH05', 8, 7.8, 6.7, 8.0, 7.5, 'GV003', 'HK1'),
+('SV015', 'MH01', 8, 6.7, 6.5, 8.0, 6.5, 'GV006', 'HK1'),
+('SV015', 'MH02', 8, 7.5, 6.5, 9.0, 9.5, 'GV011', 'HK1'),
+('SV015', 'MH03', 7, 8.0, 7.3, 4.5, 7.5, 'GV001', 'HK1'),
+('SV015', 'MH04', 9, 6.0, 7.0, 9.5, 7.8, 'GV001', 'HK1'),
+('SV015', 'MH05', 7, 8.0, 9.0, 4.5, 5.5, 'GV001', 'HK1')
+ 
+INSERT INTO TBLNAPTIEN VALUES
+('SV001',N'Vi Thị Bích Hạnh','1000000'),
+('SV002',N'Phan Đức Hiếu','200000'),
+('SV003',N'Trương Quang Hòa','600000'),
+('SV004',N'Hồ Thị Mai Hoa','20000'),
+('SV004',N'Nguyễn Văn Giáp','50000')
+
+
+
+INSERT INTO tblKHOANTHU VALUES 
+('SV001','KT01',N'Thu tiền Học','200000'),
+('SV001','KT02',N'Thu giấy nháp','25000'),
+('SV001','KT03',N'Thu tiền Đoàn','80000'),
+('SV001','KT04',N'Thu Cơ sở vật chất','200000'),
+('SV002','KT01',N'Thu tiền Học','200000'),
+('SV002','KT02',N'Thu giấy nháp','25000'),
+('SV002','KT03',N'Thu tiền Đoàn','80000'),
+('SV002','KT04',N'Thu Cơ sở vật chất','200000'),
+('SV003','KT01',N'Thu tiền Học','200000'),
+('SV003','KT02',N'Thu giấy nháp','25000'),
+('SV003','KT03',N'Thu tiền Đoàn','80000'),
+('SV003','KT04',N'Thu Cơ sở vật chất','200000'),
+('SV004','KT01',N'Thu tiền Học','200000'),
+('SV004','KT02',N'Thu giấy nháp','25000'),
+('SV004','KT03',N'Thu tiền Đoàn','80000'),
+('SV004','KT04',N'Thu Cơ sở vật chất','200000'),
+('SV005','KT01',N'Thu tiền Học','200000'),
+('SV005','KT02',N'Thu giấy nháp','25000'),
+('SV005','KT03',N'Thu tiền Đoàn','80000'),
+('SV005','KT04',N'Thu Cơ sở vật chất','200000')
+
+
+
+
+
+
+
+
+
+

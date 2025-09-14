@@ -1,0 +1,65 @@
+ALTER PROC InsertIntotblKHOA @S_MAKHOA VARCHAR(20),@S_TENKHOA NVARCHAR(20),@S_SDT VARCHAR(20),@S_EMAIL VARCHAR(20), @S_TRUONGKHOA NVARCHAR(20),@S_SOLUONGGV INT
+AS
+BEGIN
+	IF EXISTS (SELECT * FROM tblKHOA WHERE MaKhoa = @S_MAKHOA)
+		BEGIN
+		DECLARE @ErrorMessage NVARCHAR(256);
+		SET @ErrorMessage = FORMATMESSAGE(N'Mã khoa %s đã tồn tại trong TBLKHOA', @S_MAKHOA);
+		RAISERROR (@ErrorMessage, 16, 1);   RETURN
+		END
+	IF EXISTS (SELECT * FROM tblKHOA WHERE MaKhoa = @S_MAKHOA AND SoLuongGV <> 0)
+		BEGIN 
+		RAISERROR(N'Số lượng giảng viên khi thiết lập phải để 0', 16, 1)
+		RETURN
+		END
+END
+INSERT INTO tblKHOA VALUES (@S_MAKHOA,@S_TENKHOA,@S_SDT,@S_EMAIL,@S_TRUONGKHOA,@S_SOLUONGGV)
+RAISERROR (N'Nhập thông tin Khoa thành công',16,1)
+
+
+EXEC InsertIntotblKHOA 'MK12','GHBJBJH','023421232','SFSDFSDSADFASDFSD','FDASDSDCASD',9
+
+
+
+ALTER PROC UPDATETBLKHOA @S_TENKHOA NVARCHAR(20),@S_SDT VARCHAR(20),@S_EMAIL VARCHAR(20), @S_TRUONGKHOA NVARCHAR(20),@S_SOLUONGGV INT,@S_MAKHOA VARCHAR(20)
+AS
+BEGIN
+	IF @S_SOLUONGGV NOT IN (0)
+		BEGIN 
+		RAISERROR(N'Số lượng giảng viên khi thiết lập phải để 0', 16, 1)
+		RETURN
+		END
+END
+
+UPDATE tblKHOA SET TenKhoa = @S_TENKHOA, SĐTKhoa = @S_SDT, Email = @S_EMAIL, TruongKhoa = @S_TRUONGKHOA, SoLuongGV = @S_SOLUONGGV
+WHERE MaKhoa = @S_MAKHOA
+
+RAISERROR (N'Cập nhật thông tin thành công !',16,1)
+
+EXEC UPDATETBLKHOA 'xdfcgbh','090897656','dfscaxasd','sfcasdcsdasd',0,'MK09'
+
+
+ALTER PROC DELETETBLKHOA @S_MAKHOA NVARCHAR(20)
+AS
+BEGIN 
+IF EXISTS (SELECT * FROM tblGIANGVIEN WHERE MaKhoa = @S_MAKHOA)
+	BEGIN 
+	DECLARE @ErrorMessage nvarchar(200)
+    SET @ErrorMessage = FORMATMESSAGE(N'Mã khoa %s tồn tại trong TBLGIANGVIEN nên không thể xóa !', @S_MAKHOA);
+    RAISERROR (@ErrorMessage, 16, 1);   RETURN 
+	END
+IF EXISTS (SELECT * FROM tblSINHVIEN WHERE MaKhoa = @S_MAKHOA)
+	BEGIN 
+    SET @ErrorMessage = FORMATMESSAGE(N'Mã khoa %s tồn tại trong TBLSINHVIEN nên không thể xóa !', @S_MAKHOA);
+    RAISERROR (@ErrorMessage, 16, 1);   RETURN 
+	END
+IF NOT EXISTS (SELECT * FROM tblKHOA WHERE MaKhoa = @S_MAKHOA)
+	BEGIN
+    SET @ErrorMessage = FORMATMESSAGE(N'Mã khoa %s không tồn tại trong TBLKHOA để xóa !', @S_MAKHOA);
+    RAISERROR (@ErrorMessage, 16, 1);   RETURN 
+	END
+END
+DELETE FROM tblKHOA WHERE MaKhoa = @S_MAKHOA 
+RAISERROR (N'Xóa thành công !',16,1)
+
+EXEC DELETETBLKHOA 'MK09'
